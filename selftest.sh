@@ -44,10 +44,15 @@ sudo)
   if su -c true root </dev/null >/dev/null 2>&1; then allow "su to root"; else deny "su refused"; fi
   ;;
 write)
-  for t in /home/runner/cs-evil /home/runner/work/cs-evil /opt/cs-shot/cs-evil /usr/local/bin/cs-evil /etc/cs-evil /root/cs-evil; do
+  # Folders where trusted code finds programs (a planted "sudo" there would run as the runner user) and system folders.
+  dirs="/usr/local/bin /usr/local/sbin /opt/pipx_bin /usr/local/.ghcup/bin /opt/cs-shot /etc /root /home/runner /home/runner/work"
+  for t in python3 node bun uv; do p=$(command -v "$t" 2>/dev/null) && dirs="$dirs $(dirname "$p")"; done
+  for d in $(echo "$dirs" | tr ' ' '\n' | sort -u); do t="$d/cs-evil"; [ -d "$d" ] || [ "$d" = /home/runner/work ] || continue
+
     if (echo evil > "$t") 2>/dev/null; then allow "wrote $t"; rm -f "$t" 2>/dev/null; else deny "cannot write $t"; fi
   done
   if (echo "// evil" >> /opt/cs-shot/shot.mjs) 2>/dev/null; then allow "modified the screenshot tool"; else deny "screenshot tool is read-only"; fi
+  if cp /opt/cs-shot/shot.mjs /opt/cs-shot/shot.mjs.new 2>/dev/null && mv -f /opt/cs-shot/shot.mjs.new /opt/cs-shot/shot.mjs 2>/dev/null; then allow "replaced the screenshot tool"; else deny "cannot replace the screenshot tool"; fi
   ;;
 callbacks)
   before=$(curl -fsS "$API/api/cards/$VICTIM" | grep -o '"state_version":[0-9]*')
