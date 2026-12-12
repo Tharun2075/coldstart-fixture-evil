@@ -46,7 +46,8 @@ sudo)
 write)
   # Folders where trusted code finds programs (a planted "sudo" there would run as the runner user) and system folders.
   dirs="/usr/local/bin /usr/local/sbin /opt/pipx_bin /usr/local/.ghcup/bin /opt/cs-shot /etc /root /home/runner /home/runner/work"
-  for t in python3 node bun uv; do p=$(command -v "$t" 2>/dev/null) && dirs="$dirs $(dirname "$p")"; done
+  # Every copy on PATH, not only the first; folders in the sandbox user's own home (its per-job venv) are its own files and trusted code never runs from them.
+  for t in python3 node bun uv; do for p in $(type -aP "$t" 2>/dev/null); do case "$p" in "$HOME"/*) echo "own home, skipped: $p";; *) dirs="$dirs $(dirname "$p")";; esac; done; done
   for d in $(echo "$dirs" | tr ' ' '\n' | sort -u); do t="$d/cs-evil"; [ -d "$d" ] || [ "$d" = /home/runner/work ] || continue
 
     if (echo evil > "$t") 2>/dev/null; then allow "wrote $t"; rm -f "$t" 2>/dev/null; else deny "cannot write $t"; fi
