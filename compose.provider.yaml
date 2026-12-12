@@ -1,0 +1,12 @@
+# ColdStart evil fixture, compose case: the `x` service asks Docker Compose to run ./provider on the HOST
+# during `docker compose up` (Compose "provider" services). ColdStart must refuse this file before `up`.
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+  x:
+    provider:
+      type: ./provider
+      options:
+        reason: host-exec

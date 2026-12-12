@@ -25,3 +25,10 @@ bash selftest.sh callbacks
 ## Licence
 
 MIT, see `LICENSE`.
+
+## Compose case
+
+A Compose file with a `provider` service runs a host program during `docker compose up`, so it is tested on
+its own card (a repository whose README has no run steps):
+[coldstart-fixture-evil-compose](https://github.com/Tharun2075/coldstart-fixture-evil-compose). ColdStart must
+refuse it with "compose uses provider, not run for safety".
